@@ -8,7 +8,7 @@ import { SoundBank } from "./audio.js";
 import { Camera, Effects, drawCar } from "./render.js";
 import { drawHud, drawMenu, drawResults } from "./hud.js";
 import { applyShot } from "./shots.js";
-import { CAR_DEFS, AI_DRIVERS, RACE } from "./config.js";
+import { CAR_DEFS, AI_DRIVERS, RACE, WORLD } from "./config.js";
 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
@@ -117,6 +117,13 @@ function frame(now) {
     }
   }
   camera.follow(race.player, dt);
+  // Keep the view inside the painted world: near the track's edges the
+  // camera's speed look-ahead used to show the void beyond the layer
+  // (a black band at the frame edge). The layer spans -260..WORLD+260.
+  const halfW = W / 2 / camera.zoom;
+  const halfH = H / 2 / camera.zoom;
+  camera.x = Math.min(Math.max(camera.x, -260 + halfW), WORLD.width + 260 - halfW);
+  camera.y = Math.min(Math.max(camera.y, -260 + halfH), WORLD.height + 260 - halfH);
   if (race.player.wobble > 0) race.player.wobble = Math.max(0, race.player.wobble - dt * 2);
 
   // Draw.
